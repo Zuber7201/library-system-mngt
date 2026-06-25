@@ -1,0 +1,143 @@
+
+
+
+
+
+    
+    
+def issue_book(user_id):
+    wb = load_or_create(TRANSACTIONS_FILE,
+        ["UserID", "BookID", "IssueDate", "ReturnDate", "Status"])
+    sheet = wb.active
+
+    book_id = input("Enter Book ID: ")
+
+    issue_date = datetime.now()
+    return_date = issue_date + timedelta(days=RETURN_DAYS)
+
+    sheet.append([
+        user_id,
+        book_id,
+        issue_date.strftime("%Y-%m-%d"),
+        return_date.strftime("%Y-%m-%d"),
+        "Issued"
+    ])
+
+    wb.save(TRANSACTIONS_FILE)
+    print("Book Issued")
+
+
+
+main.py
+
+from services.user_service import register_user, login_user
+from services.book_service import add_book, view_books, search_book, add_sample_books, view_books_with_count, admin_dashboard
+from services.transaction_service import issue_book, overdue_books, return_book, track_user, track_book
+from config import ADMIN_ID, ADMIN_PASSWORD
+
+add_sample_books()
+
+def admin_menu():
+    while True:
+        print("\n--- ADMIN MENU ---")
+        print("1. Add Book")
+        print("2. View Books")
+        print("3. Search Book")
+        print("4. Track Book Users")
+        print("5. Dashboard")
+        print("6. Overdue Books")
+        print("7. Exit")
+
+        ch = input("Enter choice: ")
+
+        if ch == "1":
+            add_book()
+        elif ch == "2":
+            view_books()
+        elif ch == "3":
+            search_book()
+        elif ch == "4":
+            track_book()
+        elif ch == "5":
+            admin_dashboard()
+        elif ch == "6":
+            overdue_books()
+        elif ch == "7":
+            break
+
+
+def user_menu(user_id):
+    while True:
+        print("\n--- USER MENU ---")
+        print("1. Issue Book")
+        print("2. Return Book")
+        print("3. My Books")
+        print("4. View Books")
+        print("5. Exit")
+    
+        ch = input("Enter choice: ")
+
+        if ch == "1":
+            issue_book(user_id)
+        elif ch == "2":
+            return_book(user_id)
+        elif ch == "3":
+            track_user(user_id)
+        elif ch == "4":
+            view_books_with_count()
+        elif ch == "5":
+            break
+
+
+while True:
+    print("\n--- MAIN MENU ---")
+    print("1. Register")
+    print("2. Login")
+    print("3. Admin Login")
+    print("4. Exit")
+
+    choice = input("Enter choice: ")
+
+    if choice == "1":
+        register_user()
+
+    elif choice == "2":
+        user_id = login_user()
+        if user_id:
+            user_menu(user_id)
+
+    elif choice == "3":
+        aid = input("Admin ID: ").strip()
+        pwd = input("Password: ").strip()
+
+        if aid == ADMIN_ID and pwd == ADMIN_PASSWORD:
+            print("✅ Admin Login Successful")
+            admin_menu()
+        else:
+            print("❌ Invalid admin credentials")
+
+    elif choice == "4":
+        print("Exiting...")
+        break
+
+    else:
+        print("Invalid choice")
+
+
+
+        header = """
+██╗     ██╗██████╗ ██████╗  █████╗ ██████╗ ██╗   ██╗
+██║     ██║██╔══██╗██╔══██╗██╔══██╗██╔══██╗╚██╗ ██╔╝
+██║     ██║██████╔╝██████╔╝███████║██████╔╝ ╚████╔╝ 
+██║     ██║██╔══██╗██╔══██╗██╔══██║██╔══██╗  ╚██╔╝  
+███████╗██║██████╔╝██║  ██║██║  ██║██║  ██║   ██║   
+╚══════╝╚═╝╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═╝   ╚═╝   
+
+███╗   ███╗ █████╗ ███╗   ██╗ █████╗  ██████╗ ███████╗███╗   ███╗███████╗███╗   ██╗████████╗
+████╗ ████║██╔══██╗████╗  ██║██╔══██╗██╔════╝ ██╔════╝████╗ ████║██╔════╝████╗  ██║╚══██╔══╝
+██╔████╔██║███████║██╔██╗ ██║███████║██║  ███╗█████╗  ██╔████╔██║█████╗  ██╔██╗ ██║   ██║   
+██║╚██╔╝██║██╔══██║██║╚██╗██║██╔══██║██║   ██║██╔══╝  ██║╚██╔╝██║██╔══╝  ██║╚██╗██║   ██║   
+██║ ╚═╝ ██║██║  ██║██║ ╚████║██║  ██║╚██████╔╝███████╗██║ ╚═╝ ██║███████╗██║ ╚████║   ██║   
+╚═╝     ╚═╝╚═╝  ╚═╝╚═╝  ╚═══╝╚═╝  ╚═╝ ╚═════╝ ╚══════╝╚═╝     ╚═╝╚══════╝╚═╝  ╚═══╝   ╚═╝   
+s
+"""
